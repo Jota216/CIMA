@@ -11,7 +11,8 @@
         "dev:electron": "concurrently --kill-others \"cross-env CIMA_ELECTRON=1 npm --prefix server run dev\" \"npm --prefix client run dev\" \"wait-on http-get://127.0.0.1:4711/api/health http-get://localhost:4710 && cross-env NODE_ENV=development CIMA_ELECTRON=1 electron .\"",
         "build:client": "npm --prefix client run build",
         "build:server": "npm --prefix server run build",
-        "build:exe": "npm run build:client && npm run build:server && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win"
+        "build:exe": "npm run build:client && npm run build:server && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win --publish never",
+        "build:mac": "npm run build:client && npm run build:server && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --publish never"
     },
     "dependencies": {
         "better-sqlite3": "^13.2.0",
@@ -50,6 +51,13 @@
             "target": [
                 "nsis"
             ]
+        },
+        "mac": {
+            "target": [
+                "dmg",
+                "zip"
+            ],
+            "category": "public.app-category.developer-tools"
         },
         "nsis": {
             "oneClick": false,

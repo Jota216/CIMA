@@ -1,0 +1,18 @@
+#!/bin/sh
+
+echo "[CIMA pre-push] Validando compilacion de client/ y server/ antes de git push..."
+
+if ! npm --prefix client run build; then
+  echo ""
+  echo "[CIMA pre-push] ERROR: Existen errores de compilacion en client/. Corrigelos antes de hacer push a GitHub."
+  exit 1
+fi
+
+if ! npm --prefix server run build; then
+  echo ""
+  echo "[CIMA pre-push] ERROR: Existen errores de compilacion en server/. Corrigelos antes de hacer push a GitHub."
+  exit 1
+fi
+
+echo "[CIMA pre-push] Validacion exitosa. Continuando con git push..."
+exit 0

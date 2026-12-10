@@ -2,13 +2,13 @@
 
 <h1>CIMA</h1>
 
-<h3>Centro de Mando local para proyectos de desarrollo con estética Liquid Glass, grafo de dependencias y control de versiones integrado.</h3>
+<h3>Local command center for software development projects featuring a Liquid Glass aesthetic, interactive dependency graphs, and integrated version control.</h3>
 
 <br/>
 
 [![Releases](https://img.shields.io/github/v/release/Jota216/CIMA?style=for-the-badge&logo=github&label=Download&color=dc2626)](https://github.com/Jota216/CIMA/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-e11d48.svg?style=for-the-badge)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20macOS-18181b?style=for-the-badge&logo=windows&logoColor=white)](#descarga-e-instalación)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20macOS-18181b?style=for-the-badge&logo=windows&logoColor=white)](#download--installation)
 
 <br/>
 
@@ -21,104 +21,109 @@
 
 <br/>
 
-[Características](#-características-principales) · [Vista Previa](#-vista-previa) · [Integraciones](#-editores-y-agentes-soportados) · [Instalación](#-descarga-e-instalación) · [Desarrollo](#-compilar-desde-el-código-fuente) · [Atajos](#-atajos-de-teclado)
+[Features](#-key-features) · [Preview](#-preview) · [Integrations](#-supported-editors--ai-agents) · [Installation](#-download--installation) · [Development](#-build-from-source) · [Shortcuts](#-keyboard-shortcuts)
 
 </div>
 
 ---
 
 > [!TIP]
-> **100% Local y Privado:** CIMA almacena tu base de datos SQLite (`cima.db`), preferencias visuales (`settings.json`) e ícono personalizado en `%APPDATA%\CIMA\`. Tus proyectos y notas nunca salen de tu equipo y sobreviven intactos a cada actualización.
+> **100% Local & Private:** CIMA stores your SQLite database (`cima.db`), visual preferences (`settings.json`), and custom icon locally inside `%APPDATA%\CIMA\`. Your projects and notes never leave your machine and remain intact across updates.
 
-## 🚀 Descripción General
+## 🚀 Overview
 
-**CIMA** es una aplicación de escritorio diseñada para centralizar el ciclo de vida de tus proyectos de software sin depender de tableros en la nube. Combina una interfaz translúcida **Liquid Glass** (con efecto *Acrylic* nativo en Windows 11 y *Vibrancy* en macOS) con herramientas reales para desarrolladores: exploración híbrida de código (local y GitHub), grafo interactivo de imports, calendario de entregas y publicación de versiones con **Conventional Commits** y ejecución automática de Git.
-
----
-
-## ✨ Características Principales
-
-### 🪟 Estética Liquid Glass y Personalización Total
-- **Transparencia nativa del sistema:** ventana sin marcos opacos con desenfoque `acrylic` en Windows 11 y `vibrancy` en macOS, acompañada de micro-interacciones fluidas con **Framer Motion**.
-- **Panel de Configuración persistente:**
-  - **Soporte bilingüe (ES / EN):** cambio instantáneo entre español e inglés en toda la aplicación.
-  - **Temas y opacidad en vivo:** 5 paletas predefinidas (*CIMA Carmesí*, *Liquid Cyan*, *Esmeralda*, *Amatista* y *Ámbar*), selector de color personalizado en tiempo real y deslizador de transparencia (`0.20` a `0.90`).
-  - **Identidad personalizable:** carga tu propio logotipo (`.png`, `.jpg`, `.webp`, `.ico`) para aplicarlo tanto en la interfaz como en el ícono nativo de la ventana y barra de tareas.
-
-### 📊 Dashboard de Inicio (Bento Editable)
-- **Grilla modular configurable:** activa el modo *Editar dashboard* para mostrar, ocultar o reordenar widgets (*Reloj y progreso global*, *Pulso de proyectos*, *Calendario y agenda*, *Estado de repositorios*, *Notas sin revisar*, *Captura rápida* y *Últimas updates*).
-- **Calendario inteligente:** unifica automáticamente las *deadlines* de tus proyectos y notas con eventos personalizados por categoría (`Prueba`, `Tarea`, `Entrega`, `Recordatorio`, `Otro`).
-- **Radar de pendientes:** alerta visual de notas sin revisar con más de 7 días de antigüedad y anillo de avance global.
-
-### 🧩 Espacio de Trabajo en 3 Columnas
-1. **Columna Izquierda — Navegación y Estados:** filtrado rápido por estado (`Producción`, `Pruebas`, `Mantenimiento`, `Finalizado`, `Cancelado`) con contador de tareas pendientes.
-2. **Columna Central — Gestión y Código:**
-   - **Notas tipadas:** organización por categoría (`Mejora`, `Bug`, `Actualización`, `General`) con fechas límite opcionales.
-   - **Archivos Locales:** vinculación directa a carpetas de tu disco (`local_path`), árbol de directorios y visor de código con resaltado de sintaxis.
-   - **Repositorio GitHub:** inspección de archivos remotos directamente mediante la API de GitHub (`owner/repo`) sin necesidad de clonar el proyecto.
-   - **Agente de IA / Notebook:** acceso directo en un clic al asistente de IA asignado al proyecto o a su notebook de documentación.
-3. **Columna Derecha — Contexto Técnico Permanente:**
-   - **Grafo de Conexiones:** visualización interactiva estilo telaraña de las dependencias (`import` / `require`) entre los archivos del proyecto.
-   - **Historial de Versiones y Commits:** línea temporal de releases documentadas junto al historial real de commits locales o remotos.
-
-### 🏷️ Flujo "Documentar Update" y Git
-- **Versionado semántico en un clic:** botones rápidos `+Patch`, `+Minor` y `+Major` que agrupan automáticamente todas las notas completadas pendientes de documentar.
-- **Cheat Sheet de Conventional Commits:** guía interactiva integrada para aplicar prefijos estándar (`feat`, `fix`, `refactor`, `style`, `docs`, `chore`, `perf`, `test`, `build`, `ci`).
-- **Automatización Git opcional:** ejecuta `git commit` y `git push` directamente sobre el repositorio local del proyecto al publicar una nueva versión.
+**CIMA** is a desktop application built to centralize your software development lifecycle without relying on cloud boards. It combines a translucent **Liquid Glass** interface (powered by native *Acrylic* blur on Windows 11 and *Vibrancy* on macOS) with practical developer tools: hybrid code exploration (local & GitHub), interactive import dependency graphs, a milestone calendar, and release publishing with **Conventional Commits** and automated Git execution.
 
 ---
 
-## 🛠️ Editores y Agentes Soportados
+## ✨ Key Features
 
-Configura tus herramientas principales en **Ajustes** o asigna un **Agente de IA específico por proyecto** para abrir tu entorno de trabajo desde la cabecera de cada proyecto:
+### 🪟 Liquid Glass Aesthetic & Full Customization
+- **Native desktop translucency:** borderless translucent window with native `acrylic` blur on Windows 11 and `vibrancy` on macOS, paired with smooth micro-interactions powered by **Framer Motion**.
+- **Persistent Settings Panel:**
+  - **Bilingual Support (EN / ES):** switch live between English and Spanish across the entire UI.
+  - **Live Themes & Opacity:** 5 built-in presets (*CIMA Crimson*, *Liquid Cyan*, *Emerald*, *Amethyst*, and *Amber*), a real-time custom accent color picker, and a background opacity slider (`0.20` to `0.90`).
+  - **Custom Branding:** upload your own logo (`.png`, `.jpg`, `.webp`, `.ico`) to apply it across the UI header, dashboard emblem, and native window/taskbar icon.
 
-| Categoría | Herramientas soportadas |
+### 📊 Home Dashboard (Editable Bento Grid)
+- **Modular Widget Grid:** enable *Edit dashboard* mode to show, hide, or reorder widgets (*Clock & Global Progress*, *Project Pulse*, *Calendar & Agenda*, *Repository Status*, *Unreviewed Notes*, *Quick Capture*, and *Latest Updates*).
+- **Smart Calendar:** automatically merges project and note deadlines with custom events organized by category (`Test`, `Task`, `Delivery`, `Reminder`, `Other`).
+- **Backlog Radar:** highlights unreviewed notes older than 7 days alongside a global task completion ring.
+
+### 🧩 3-Column Workspace
+1. **Left Column — Navigation & Statuses:** quick filtering by project status (`Production`, `Testing`, `Maintenance`, `Finished`, `Cancelled`) with pending task counters.
+2. **Center Column — Management & Code:**
+   - **Typed Notes:** organize tasks by category (`Improvement`, `Bug`, `Update`, `General`) with optional deadlines.
+   - **Local Files:** link local project directories (`local_path`), browse the file tree, and inspect code with syntax highlighting.
+   - **GitHub Repository:** browse remote file trees and source code directly via the GitHub API (`owner/repo`) without cloning locally.
+   - **AI Agent / Notebook:** one-click launch into the AI assistant assigned to the project or its documentation notebook.
+3. **Right Column — Persistent Technical Context:**
+   - **Dependency Graph:** interactive spider-web visualization of `import` / `require` connections across project files.
+   - **Version & Commit History:** timeline of documented releases paired with real local or remote Git commit logs.
+
+### 🏷️ "Document Update" Workflow & Git
+- **One-Click Semantic Versioning:** `+Patch`, `+Minor`, and `+Major` quick-bump buttons that automatically bundle all completed, undocumented notes.
+- **Conventional Commits Cheat Sheet:** built-in interactive reference to insert standard prefixes (`feat`, `fix`, `refactor`, `style`, `docs`, `chore`, `perf`, `test`, `build`, `ci`).
+- **Optional Git Automation:** run `git commit` and `git push` directly on the project's local repository when publishing a release.
+
+---
+
+## 🛠️ Supported Editors & AI Agents
+
+Configure your primary tools in **Settings** or assign a **project-specific AI Agent** to launch your workflow right from each project's header:
+
+| Category | Supported Tools |
 | :--- | :--- |
-| **Editores de Código (IDE)** | `Antigravity` · `Visual Studio Code` · `Cursor` · `Windsurf` · `Zed` · `Comando / Ruta personalizada` |
-| **Agentes de IA** | `Gemini` · `Claude` · `ChatGPT` · `Cursor Agent` · `GitHub Copilot` · `Agente / URL personalizada` |
-| **Control de Versiones** | `Git CLI local` (commits, push y log) · `GitHub REST API` (repositorios públicos y privados) |
+| **Code Editors (IDE)** | `Antigravity` · `Visual Studio Code` · `Cursor` · `Windsurf` · `Zed` · `Custom Command / Path` |
+| **AI Agents** | `Gemini` · `Claude` · `ChatGPT` · `Cursor Agent` · `GitHub Copilot` · `Custom Agent / URL` |
+| **Version Control** | `Local Git CLI` (commits, push & log) · `GitHub REST API` (public & private repositories) |
 
 ---
 
-## 🖼️ Vista Previa
+## 🖼️ Preview
 
+> [!NOTE]
+> Once you add your screenshots to the `assets/` folder, remove the `<!--` and `-->` comment tags below to display the gallery.
+
+<!--
 <div align="center">
-  <img src="assets/dashboard-preview.png" alt="Dashboard principal de CIMA" width="100%">
-  <p><em>Dashboard principal con estética Liquid Glass y widgets Bento configurables.</em></p>
+  <img src="assets/dashboard-preview.png" alt="CIMA Main Dashboard" width="100%">
+  <p><em>Main Dashboard featuring Liquid Glass aesthetics and configurable Bento widgets.</em></p>
 </div>
 
 <details>
-<summary><strong>Ver más capturas de la interfaz</strong></summary>
+<summary><strong>View more interface screenshots</strong></summary>
 <br/>
 
-| Espacio de trabajo (3 columnas y Grafo) | Documentar Update y Conventional Commits |
+| 3-Column Workspace & Dependency Graph | Document Update & Conventional Commits |
 | :---: | :---: |
-| ![Espacio de trabajo](assets/workspace-preview.png) | ![Documentar Update](assets/release-modal.png) |
+| ![Workspace](assets/workspace-preview.png) | ![Document Update](assets/release-modal.png) |
 
-| Panel de Configuración, Temas y Agentes |
+| Settings Panel, Themes & AI Agents |
 | :---: |
-| ![Panel de Configuración](assets/settings-preview.png) |
+| ![Settings Panel](assets/settings-preview.png) |
 
 </details>
+-->
 
 ---
 
-## 📦 Descarga e Instalación
+## 📦 Download & Installation
 
-### Opción A — Instalador para Windows (Recomendado)
-1. Dirígete a la sección **[Releases](https://github.com/Jota216/CIMA/releases)** y descarga el instalador **`CIMA Setup x.x.x.exe`**.
-2. Ejecuta el instalador: instalará CIMA en una ruta fija de usuario (`%LOCALAPPDATA%\Programs\CIMA\`), creará los accesos directos en el **Menú Inicio** y **Escritorio**, y te permitirá anclarlo permanentemente a la barra de tareas.
-3. Al publicar futuras versiones, ejecutar el nuevo instalador actualizará la aplicación conservando intactos tus datos en `%APPDATA%\CIMA\`.
+### Option A — Windows Installer (Recommended)
+1. Go to the **[Releases](https://github.com/Jota216/CIMA/releases)** section and download **`CIMA Setup x.x.x.exe`**.
+2. Run the installer: it installs CIMA to a fixed user path (`%LOCALAPPDATA%\Programs\CIMA\`), creates **Start Menu** and **Desktop** shortcuts, and allows pinning CIMA permanently to your Windows taskbar.
+3. When new versions are released, running the updated installer upgrades the app while keeping all your data in `%APPDATA%\CIMA\` intact.
 
 ---
 
-## 💻 Compilar desde el Código Fuente
+## 💻 Build from Source
 
-### Requisitos previos
-- **Node.js** `v18` o superior
+### Prerequisites
+- **Node.js** `v18` or higher
 - **Git**
 
-### 1. Clonar el repositorio e instalar dependencias
+### 1. Clone the repository & install dependencies
 ```bash
 git clone [https://github.com/Jota216/CIMA.git](https://github.com/Jota216/CIMA.git)
 cd CIMA
@@ -127,50 +132,50 @@ npm --prefix client install
 npm --prefix server install
 ```
 
-### 2. Variables de entorno (Opcional)
-CIMA funciona sin configuración adicional. Si deseas habilitar la lectura de repositorios privados de GitHub o definir un comando de IDE inicial:
+### 2. Environment Variables (Optional)
+CIMA works out of the box without configuration. If you want to inspect private GitHub repositories or set an initial CLI editor command:
 
 ```bash
 cp server/.env.example server/.env
 ```
 
 <details>
-<summary><strong>Ver variables disponibles en <code>server/.env</code></strong></summary>
+<summary><strong>View available variables in <code>server/.env</code></strong></summary>
 <br/>
 
-| Variable | Descripción | Valor por defecto |
+| Variable | Description | Default |
 | :--- | :--- | :--- |
-| `GITHUB_TOKEN` | Personal Access Token de GitHub (scope `repo`) para inspeccionar repositorios privados. | *(Vacío)* |
-| `IDE_COMMAND` | Comando o ruta ejecutada al pulsar **Abrir en IDE** (también configurable desde Ajustes). | `antigravity` |
+| `GITHUB_TOKEN` | GitHub Personal Access Token (`repo` scope) to browse private repositories. | *(Empty)* |
+| `IDE_COMMAND` | CLI command or executable path triggered by **Open in IDE** (also configurable in Settings). | `antigravity` |
 
-*(En la versión instalada, este archivo se lee desde `%APPDATA%\CIMA\.env`.)*
+*(In the packaged desktop app, this file is read from `%APPDATA%\CIMA\.env`.)*
 
 </details>
 
-### 3. Comandos disponibles
+### 3. Available Scripts
 
-| Comando | Acción |
+| Command | Action |
 | :--- | :--- |
-| `npm run dev:electron` | Inicia backend (`127.0.0.1:4711`), frontend (`localhost:4710`) y abre Electron en modo desarrollo. |
-| `npm run dev` | Ejecuta únicamente los servidores de frontend y backend en modo desarrollo. |
-| `npm run build:client` | Compila la interfaz React/Vite en `client/dist`. |
-| `npm run build:server` | Compila el servidor Node/TypeScript en `server/dist`. |
-| `npm run build:exe` | Empaqueta la aplicación completa y genera el instalador NSIS en `release/`. |
+| `npm run dev:electron` | Starts the backend (`127.0.0.1:4711`), frontend (`localhost:4710`), and launches Electron in dev mode. |
+| `npm run dev` | Runs only the frontend and backend development servers. |
+| `npm run build:client` | Builds the React/Vite frontend into `client/dist`. |
+| `npm run build:server` | Compiles the Node/TypeScript backend into `server/dist`. |
+| `npm run build:exe` | Packages the full application and generates the Windows NSIS installer inside `release/`. |
 
 ---
 
-## ⌨️ Atajos de Teclado
+## ⌨️ Keyboard Shortcuts
 
-| Atajo | Acción |
+| Shortcut | Action |
 | :---: | :--- |
-| `Ctrl + K` | Abrir paleta rápida de búsqueda de proyectos y comandos |
-| `N` | Crear una nueva nota en el proyecto activo |
-| `F` | Alternar entre la vista de **Notas** y el explorador de **Archivos** |
-| `?` | Abrir guía rápida de atajos y *Cheat Sheet* de Conventional Commits |
-| `Esc` | Cerrar modales y paneles activos |
+| `Ctrl + K` | Open quick project & command palette |
+| `N` | Create a new note in the active project |
+| `F` | Toggle between **Notes** and **Local Files** |
+| `?` | Open shortcuts guide & Conventional Commits Cheat Sheet |
+| `Esc` | Close active modals and panels |
 
 ---
 
-## 📄 Licencia
+## 📄 License
 
-Distribuido bajo la licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más información.
+Distributed under the **MIT** License. See [LICENSE](LICENSE) for more information.
