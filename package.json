@@ -1,0 +1,58 @@
+{
+    "name": "cima",
+    "version": "1.0.0",
+    "private": true,
+    "description": "CIMA — Centro de Mando Personal de Proyectos",
+    "author": "CIMA",
+    "main": "electron/main.cjs",
+    "scripts": {
+        "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+        "app": "concurrently --kill-others \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+        "dev:electron": "concurrently --kill-others \"cross-env CIMA_ELECTRON=1 npm --prefix server run dev\" \"npm --prefix client run dev\" \"wait-on http-get://127.0.0.1:4711/api/health http-get://localhost:4710 && cross-env NODE_ENV=development CIMA_ELECTRON=1 electron .\"",
+        "build:client": "npm --prefix client run build",
+        "build:server": "npm --prefix server run build",
+        "build:exe": "npm run build:client && npm run build:server && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win"
+    },
+    "dependencies": {
+        "better-sqlite3": "^13.2.0",
+        "cors": "^2.8.6",
+        "dotenv": "^18.0.10",
+        "express": "^5.3.0"
+    },
+    "devDependencies": {
+        "concurrently": "^10.0.7",
+        "cross-env": "^10.1.0",
+        "electron": "^45.6.1",
+        "electron-builder": "^26.18.0",
+        "wait-on": "^9.5.1"
+    },
+    "build": {
+        "appId": "com.cima.app",
+        "productName": "CIMA",
+        "directories": {
+            "output": "release"
+        },
+        "npmRebuild": true,
+        "asar": true,
+        "asarUnpack": [
+            "**/*.node",
+            "**/node_modules/better-sqlite3/**"
+        ],
+        "files": [
+            "electron/**/*",
+            "client/dist/**/*",
+            "server/dist/**/*",
+            "server/package.json",
+            "cima.ico"
+        ],
+        "win": {
+            "icon": "cima.ico",
+            "target": [
+                "portable"
+            ]
+        },
+        "portable": {
+            "artifactName": "${productName}.exe"
+        }
+    }
+}
