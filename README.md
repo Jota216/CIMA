@@ -82,29 +82,32 @@ Configure your primary tools in **Settings** or assign a **project-specific AI A
 
 ## 🖼️ Preview
 
-> [!NOTE]
-> Once you add your screenshots to the `assets/` folder, remove the `<!--` and `-->` comment tags below to display the gallery.
-
-<!--
 <div align="center">
   <img src="assets/dashboard-preview.png" alt="CIMA Main Dashboard" width="100%">
-  <p><em>Main Dashboard featuring Liquid Glass aesthetics and configurable Bento widgets.</em></p>
+  <p><em>Main Dashboard featuring Liquid Glass translucency, smart calendar, quick capture, and configurable Bento widgets.</em></p>
 </div>
 
 <details>
-<summary><strong>View more interface screenshots</strong></summary>
+<summary><strong>View more interface screenshots (Workspace, Release Flow, Settings & Custom Themes)</strong></summary>
 <br/>
 
 | 3-Column Workspace & Dependency Graph | Document Update & Conventional Commits |
 | :---: | :---: |
-| ![Workspace](assets/workspace-preview.png) | ![Document Update](assets/release-modal.png) |
+| ![Workspace](assets/workspace-preview.png) | ![Document Update](assets/release-preview.png) |
+| *Project management, typed notes, AI agent launcher, interactive import graph, and release timeline.* | *Semantic version bumps, Conventional Commits cheat sheet, and automated Git commit/push.* |
 
-| Settings Panel, Themes & AI Agents |
-| :---: |
-| ![Settings Panel](assets/settings-preview.png) |
+| Settings — Language, Themes & Code Editors | Settings — Default AI Agent & Custom Branding |
+| :---: | :---: |
+| ![Settings Appearance](assets/settings-preview-1.png) | ![Settings AI & Branding](assets/settings-preview-2.png) |
+| *Live EN/ES language toggle, 5 color presets, custom accent picker, background opacity, and IDE selector.* | *Global AI assistant selector (Gemini, Claude, ChatGPT, Cursor, Copilot) and custom app/taskbar icon uploader.* |
+
+### 🎨 Live Theme & Icon Customization Examples
+
+| Emerald Theme + Custom Icon | Amethyst Theme + Custom Icon | Monochrome Theme + Custom Icon |
+| :---: | :---: | :---: |
+| ![Emerald Theme](assets/custom-dashboard-1.png) | ![Amethyst Theme](assets/custom-dashboard-2.png) | ![Monochrome Theme](assets/custom-dashboard-3.png) |
 
 </details>
--->
 
 ---
 
