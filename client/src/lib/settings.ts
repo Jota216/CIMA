@@ -1,4 +1,4 @@
-import type { CimaSettings, DashboardWidgetItem } from './api';
+import type { AiAgentId, CimaSettings, DashboardWidgetItem } from './api';
 
 export interface ThemePreset {
     id: string;
@@ -15,6 +15,13 @@ export interface IdePreset {
     command: string;
 }
 
+export interface AiAgentPreset {
+    id: Exclude<AiAgentId, 'custom'>;
+    label: string;
+    url: string;
+    domain: string;
+}
+
 export const IDE_PRESETS: IdePreset[] = [
     { id: 'antigravity', label: 'Antigravity', command: 'antigravity' },
     { id: 'vscode', label: 'Visual Studio Code', command: 'code' },
@@ -22,6 +29,47 @@ export const IDE_PRESETS: IdePreset[] = [
     { id: 'windsurf', label: 'Windsurf', command: 'windsurf' },
     { id: 'zed', label: 'Zed', command: 'zed' },
 ];
+
+export const AI_AGENT_PRESETS: AiAgentPreset[] = [
+    { id: 'gemini', label: 'Gemini', url: 'https://gemini.google.com/app', domain: 'gemini.google.com' },
+    { id: 'claude', label: 'Claude', url: 'https://claude.ai/new', domain: 'claude.ai' },
+    { id: 'chatgpt', label: 'ChatGPT', url: 'https://chat.openai.com/', domain: 'chat.openai.com' },
+    { id: 'cursor', label: 'Cursor Agent', url: 'https://cursor.com/agents', domain: 'cursor.com' },
+    { id: 'copilot', label: 'GitHub Copilot', url: 'https://github.com/copilot', domain: 'github.com/copilot' },
+];
+
+const VALID_AI_AGENTS = new Set<AiAgentId>([
+    'gemini',
+    'claude',
+    'chatgpt',
+    'cursor',
+    'copilot',
+    'custom',
+]);
+
+export function resolveEffectiveAiAgent(
+    projectAiAgent: string | undefined,
+    settings: CimaSettings,
+    fallbackCustomLabel = 'IA'
+): { id: AiAgentId; name: string; url: string } {
+    const cleanProject = (projectAiAgent || '').trim() as AiAgentId;
+    const effectiveId: AiAgentId =
+        cleanProject && VALID_AI_AGENTS.has(cleanProject)
+            ? cleanProject
+            : settings.defaultAiAgent && VALID_AI_AGENTS.has(settings.defaultAiAgent)
+                ? settings.defaultAiAgent
+                : 'gemini';
+
+    if (effectiveId === 'custom') {
+        const name = settings.customAiAgentName?.trim() || fallbackCustomLabel;
+        const rawUrl = settings.customAiAgentUrl?.trim() || 'https://gemini.google.com/app';
+        const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+        return { id: 'custom', name, url };
+    }
+
+    const preset = AI_AGENT_PRESETS.find((p) => p.id === effectiveId) || AI_AGENT_PRESETS[0];
+    return { id: preset.id, name: preset.label, url: preset.url };
+}
 
 export function getIdeDisplayName(ideCommand?: string): string {
     const clean = (ideCommand || 'antigravity').replace(/^"|"$/g, '').trim();
@@ -51,6 +99,9 @@ export const DEFAULT_SETTINGS: CimaSettings = {
     bgOpacity: 0.52,
     customIconPath: '',
     ideCommand: 'antigravity',
+    defaultAiAgent: 'gemini',
+    customAiAgentName: '',
+    customAiAgentUrl: '',
     dashboardWidgets: DEFAULT_DASHBOARD_WIDGETS,
 };
 

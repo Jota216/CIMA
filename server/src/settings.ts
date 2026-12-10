@@ -40,6 +40,8 @@ export const DEFAULT_DASHBOARD_WIDGETS: DashboardWidgetItem[] = [
     { id: 'recent_projects', visible: true },
 ];
 
+export type AiAgentId = 'gemini' | 'claude' | 'chatgpt' | 'cursor' | 'copilot' | 'custom';
+
 export interface VisualSettings {
     language: 'es' | 'en';
     accentRgb: string;
@@ -47,6 +49,9 @@ export interface VisualSettings {
     tintRgb: string;
     bgOpacity: number;
     customIconPath: string;
+    defaultAiAgent: AiAgentId;
+    customAiAgentName: string;
+    customAiAgentUrl: string;
 }
 
 export interface CimaSettings extends VisualSettings {
@@ -68,7 +73,19 @@ export const DEFAULT_VISUAL_SETTINGS: VisualSettings = {
     tintRgb: '10, 6, 8',
     bgOpacity: 0.52,
     customIconPath: '',
+    defaultAiAgent: 'gemini',
+    customAiAgentName: '',
+    customAiAgentUrl: '',
 };
+
+const VALID_AI_AGENT_IDS = new Set<AiAgentId>([
+    'gemini',
+    'claude',
+    'chatgpt',
+    'cursor',
+    'copilot',
+    'custom',
+]);
 
 const ALLOWED_ICON_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.ico']);
 const VALID_WIDGET_ID_SET = new Set<string>(ALL_WIDGET_IDS);
@@ -199,6 +216,14 @@ function sanitizeVisualSettings(raw: unknown): VisualSettings {
         typeof obj.customIconPath === 'string' && obj.customIconPath.trim() && fs.existsSync(obj.customIconPath.trim())
             ? obj.customIconPath.trim()
             : '';
+    const defaultAiAgent =
+        typeof obj.defaultAiAgent === 'string' && VALID_AI_AGENT_IDS.has(obj.defaultAiAgent as AiAgentId)
+            ? (obj.defaultAiAgent as AiAgentId)
+            : DEFAULT_VISUAL_SETTINGS.defaultAiAgent;
+    const customAiAgentName =
+        typeof obj.customAiAgentName === 'string' ? obj.customAiAgentName.trim().slice(0, 60) : '';
+    const customAiAgentUrl =
+        typeof obj.customAiAgentUrl === 'string' ? obj.customAiAgentUrl.trim().slice(0, 500) : '';
 
     return {
         language,
@@ -207,6 +232,9 @@ function sanitizeVisualSettings(raw: unknown): VisualSettings {
         tintRgb: parseRgbTriplet(obj.tintRgb, DEFAULT_VISUAL_SETTINGS.tintRgb),
         bgOpacity: clampOpacity(obj.bgOpacity, DEFAULT_VISUAL_SETTINGS.bgOpacity),
         customIconPath,
+        defaultAiAgent,
+        customAiAgentName,
+        customAiAgentUrl,
     };
 }
 

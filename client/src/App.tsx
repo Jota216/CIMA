@@ -36,7 +36,13 @@ import {
   type ProjectStatus,
 } from './lib/api';
 import { I18nProvider, useI18n } from './lib/i18n';
-import { DEFAULT_SETTINGS, applySettingsToDom, getIdeDisplayName } from './lib/settings';
+import {
+  AI_AGENT_PRESETS,
+  DEFAULT_SETTINGS,
+  applySettingsToDom,
+  getIdeDisplayName,
+  resolveEffectiveAiAgent,
+} from './lib/settings';
 import {
   SPRING_SNAPPY,
   SPRING_TACTILE,
@@ -160,6 +166,7 @@ function AppContent({
   const [editName, setEditName] = useState('');
   const [editDesc, setEditDesc] = useState('');
   const [editDeadline, setEditDeadline] = useState('');
+  const [editAiAgent, setEditAiAgent] = useState('');
   const [copiedCommit, setCopiedCommit] = useState<string | null>(null);
 
   const [noteText, setNoteText] = useState('');
@@ -169,6 +176,7 @@ function AppContent({
   const [newDesc, setNewDesc] = useState('');
   const [newVersion, setNewVersion] = useState('v0.1.0');
   const [newDeadline, setNewDeadline] = useState('');
+  const [newAiAgent, setNewAiAgent] = useState('');
 
   const [relVersion, setRelVersion] = useState('');
   const [relTitle, setRelTitle] = useState('');
@@ -262,6 +270,7 @@ function AppContent({
     setEditName(selected.name);
     setEditDesc(selected.description || '');
     setEditDeadline(selected.deadline || '');
+    setEditAiAgent(selected.ai_agent || '');
     setIsEditingProject(true);
   };
 
@@ -272,6 +281,7 @@ function AppContent({
       name: editName.trim(),
       description: editDesc.trim(),
       deadline: editDeadline || null,
+      ai_agent: editAiAgent,
     });
     setIsEditingProject(false);
     await loadProjects(selected.id);
@@ -313,11 +323,13 @@ function AppContent({
       version: newVersion,
       status: 'testing',
       deadline: newDeadline || null,
+      ai_agent: newAiAgent,
     });
     setNewName('');
     setNewDesc('');
     setNewVersion('v0.1.0');
     setNewDeadline('');
+    setNewAiAgent('');
     setNewProjectOpen(false);
     await loadProjects(created.id);
   };
@@ -724,7 +736,7 @@ function AppContent({
                               placeholder={t.project.descPlaceholder}
                               className="w-full px-3 py-1.5 rounded-xl glass-input text-xs resize-none"
                             />
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-[11px] text-zinc-400">{t.project.deadlineLabel}</span>
                               <input
                                 type="date"
@@ -741,6 +753,22 @@ function AppContent({
                                   {t.project.remove}
                                 </button>
                               )}
+                              <span className="text-[11px] text-zinc-400 ml-2">{t.project.aiAgentLabel}</span>
+                              <select
+                                value={editAiAgent}
+                                onChange={(e) => setEditAiAgent(e.target.value)}
+                                className="px-2.5 py-1 rounded-lg glass-input text-xs text-zinc-200 outline-none"
+                              >
+                                <option value="">{t.project.aiAgentDefaultOption}</option>
+                                {AI_AGENT_PRESETS.map((agent) => (
+                                  <option key={agent.id} value={agent.id}>
+                                    {agent.label}
+                                  </option>
+                                ))}
+                                <option value="custom">
+                                  {settings.customAiAgentName?.trim() || t.project.aiAgentCustomOption}
+                                </option>
+                              </select>
                             </div>
                             <div className="flex items-center gap-2">
                               <motion.button
@@ -806,23 +834,34 @@ function AppContent({
                                   </motion.button>
                                 </>
                               )}
-                              <motion.button
-                                type="button"
-                                whileTap={{ scale: 0.97 }}
-                                onClick={() =>
-                                  window.open(
-                                    selected.gemini_notebook_url?.trim() || 'https://gemini.google.com/app',
-                                    '_blank',
-                                    'noopener,noreferrer'
-                                  )
-                                }
-                                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl glass-pill text-[11px] text-zinc-200 hover:text-white"
-                              >
-                                <Sparkles className="w-3 h-3 cima-accent-icon" />
-                                {selected.gemini_notebook_url?.trim()
-                                  ? t.project.openNotebook
-                                  : t.project.openGemini}
-                              </motion.button>
+                              {(() => {
+                                const effectiveAgent = resolveEffectiveAiAgent(
+                                  selected.ai_agent,
+                                  settings,
+                                  t.settings.customAgentFallback
+                                );
+                                const useNotebookShortcut =
+                                  effectiveAgent.id === 'gemini' &&
+                                  Boolean(selected.gemini_notebook_url?.trim());
+                                const targetUrl = useNotebookShortcut
+                                  ? selected.gemini_notebook_url!.trim()
+                                  : effectiveAgent.url;
+                                return (
+                                  <motion.button
+                                    type="button"
+                                    whileTap={{ scale: 0.97 }}
+                                    onClick={() =>
+                                      window.open(targetUrl, '_blank', 'noopener,noreferrer')
+                                    }
+                                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl glass-pill text-[11px] text-zinc-200 hover:text-white"
+                                  >
+                                    <Sparkles className="w-3 h-3 cima-accent-icon" />
+                                    {useNotebookShortcut
+                                      ? t.project.openNotebook
+                                      : `${t.dashboard.openInIde} ${effectiveAgent.name}`}
+                                  </motion.button>
+                                );
+                              })()}
                             </div>
                           </>
                         )}
@@ -1442,6 +1481,24 @@ function AppContent({
                     onChange={(e) => setNewDeadline(e.target.value)}
                     className="bg-transparent text-xs font-mono text-zinc-200 outline-none"
                   />
+                </div>
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl glass-input">
+                  <span className="text-xs text-zinc-400">{t.newProjectModal.aiAgentLabel}</span>
+                  <select
+                    value={newAiAgent}
+                    onChange={(e) => setNewAiAgent(e.target.value)}
+                    className="bg-transparent text-xs text-zinc-200 outline-none"
+                  >
+                    <option value="">{t.project.aiAgentDefaultOption}</option>
+                    {AI_AGENT_PRESETS.map((agent) => (
+                      <option key={agent.id} value={agent.id}>
+                        {agent.label}
+                      </option>
+                    ))}
+                    <option value="custom">
+                      {settings.customAiAgentName?.trim() || t.project.aiAgentCustomOption}
+                    </option>
+                  </select>
                 </div>
                 <textarea
                   value={newDesc}

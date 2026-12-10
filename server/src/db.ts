@@ -79,6 +79,7 @@ function ensureColumn(table: string, column: string, definition: string) {
 ensureColumn('projects', 'deadline', 'TEXT DEFAULT NULL');
 ensureColumn('notes', 'deadline', 'TEXT DEFAULT NULL');
 ensureColumn('projects', 'gemini_notebook_url', "TEXT DEFAULT ''");
+ensureColumn('projects', 'ai_agent', "TEXT DEFAULT ''");
 
 // Tablas de configuración persistente y eventos personalizados de calendario
 db.exec(`

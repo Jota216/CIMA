@@ -48,6 +48,13 @@ app.get('/api/projects/:id', (req, res) => {
     res.json({ ...project, notes });
 });
 
+const VALID_PROJECT_AI_AGENTS = new Set(['', 'gemini', 'claude', 'chatgpt', 'cursor', 'copilot', 'custom']);
+function sanitizeProjectAiAgent(val: unknown): string {
+    if (typeof val !== 'string') return '';
+    const clean = val.trim();
+    return VALID_PROJECT_AI_AGENTS.has(clean) ? clean : '';
+}
+
 // Crear proyecto
 app.post('/api/projects', (req, res) => {
     const {
@@ -59,16 +66,18 @@ app.post('/api/projects', (req, res) => {
         github_repo = '',
         deadline = null,
         gemini_notebook_url = '',
+        ai_agent = '',
     } = req.body;
     if (!name?.trim()) return res.status(400).json({ error: 'El nombre es obligatorio' });
 
     const cleanDeadline = typeof deadline === 'string' && deadline.trim() ? deadline.trim() : null;
     const cleanNotebookUrl =
         typeof gemini_notebook_url === 'string' ? gemini_notebook_url.trim() : '';
+    const cleanAiAgent = sanitizeProjectAiAgent(ai_agent);
 
     const result = db.prepare(`
-    INSERT INTO projects (name, description, version, status, local_path, github_repo, deadline, gemini_notebook_url)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO projects (name, description, version, status, local_path, github_repo, deadline, gemini_notebook_url, ai_agent)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
         name.trim(),
         description,
@@ -77,7 +86,8 @@ app.post('/api/projects', (req, res) => {
         local_path,
         github_repo,
         cleanDeadline,
-        cleanNotebookUrl
+        cleanNotebookUrl,
+        cleanAiAgent
     );
 
     const created = db.prepare('SELECT * FROM projects WHERE id = ?').get(result.lastInsertRowid);
@@ -107,10 +117,14 @@ app.patch('/api/projects/:id', (req, res) => {
                 ? req.body.gemini_notebook_url.trim()
                 : ''
             : existing.gemini_notebook_url ?? '';
+    const ai_agent =
+        req.body.ai_agent !== undefined
+            ? sanitizeProjectAiAgent(req.body.ai_agent)
+            : (existing.ai_agent ?? '');
 
     db.prepare(`
     UPDATE projects
-    SET name = ?, description = ?, version = ?, status = ?, local_path = ?, github_repo = ?, deadline = ?, gemini_notebook_url = ?, updated_at = CURRENT_TIMESTAMP
+    SET name = ?, description = ?, version = ?, status = ?, local_path = ?, github_repo = ?, deadline = ?, gemini_notebook_url = ?, ai_agent = ?, updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `).run(
         name,
@@ -121,6 +135,7 @@ app.patch('/api/projects/:id', (req, res) => {
         github_repo,
         deadline,
         gemini_notebook_url,
+        ai_agent,
         req.params.id
     );
 

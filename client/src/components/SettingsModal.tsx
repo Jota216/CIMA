@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Globe, ImagePlus, Palette, RotateCcw, Settings, Terminal, X } from 'lucide-react';
-import { api, type CimaSettings } from '../lib/api';
+import { Check, Globe, ImagePlus, Palette, RotateCcw, Settings, Sparkles, Terminal, X } from 'lucide-react';
+import { api, type AiAgentId, type CimaSettings } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import {
     SPRING_TACTILE,
@@ -9,6 +9,7 @@ import {
     modalPanelVariants,
 } from '../lib/motion';
 import {
+    AI_AGENT_PRESETS,
     IDE_PRESETS,
     THEME_PRESETS,
     fileToIconPayload,
@@ -51,6 +52,13 @@ export default function SettingsModal({
     });
     const [editorSaved, setEditorSaved] = useState(false);
     const savedBadgeTimerRef = useRef<number | null>(null);
+    const [customAgentMode, setCustomAgentMode] = useState(
+        () => settings.defaultAiAgent === 'custom'
+    );
+    const [customAgentName, setCustomAgentName] = useState(settings.customAiAgentName || '');
+    const [customAgentUrl, setCustomAgentUrl] = useState(settings.customAiAgentUrl || '');
+    const [agentSaved, setAgentSaved] = useState(false);
+    const agentBadgeTimerRef = useRef<number | null>(null);
 
     useEffect(() => {
         if (!open) return;
@@ -58,7 +66,11 @@ export default function SettingsModal({
         setCustomEditorInput(current);
         setCustomEditorMode(!IDE_PRESETS.some((p) => p.command === current.toLowerCase()));
         setEditorSaved(false);
-    }, [open, settings.ideCommand]);
+        setCustomAgentMode(settings.defaultAiAgent === 'custom');
+        setCustomAgentName(settings.customAiAgentName || '');
+        setCustomAgentUrl(settings.customAiAgentUrl || '');
+        setAgentSaved(false);
+    }, [open, settings.ideCommand, settings.defaultAiAgent, settings.customAiAgentName, settings.customAiAgentUrl]);
 
     const flashEditorSaved = () => {
         setEditorSaved(true);
@@ -68,11 +80,40 @@ export default function SettingsModal({
         savedBadgeTimerRef.current = window.setTimeout(() => setEditorSaved(false), 1800);
     };
 
+    const flashAgentSaved = () => {
+        setAgentSaved(true);
+        if (agentBadgeTimerRef.current !== null) {
+            window.clearTimeout(agentBadgeTimerRef.current);
+        }
+        agentBadgeTimerRef.current = window.setTimeout(() => setAgentSaved(false), 1800);
+    };
+
     const persistIdeCommand = async (cmd: string) => {
         const cleaned = cmd.replace(/^"|"$/g, '').trim() || 'antigravity';
         const res = await api.updateSettings({ ideCommand: cleaned }).catch(() => null);
         onSettingsChange(res?.settings ?? { ...settings, ideCommand: cleaned });
         flashEditorSaved();
+    };
+
+    const persistAiAgentPreset = async (agentId: Exclude<AiAgentId, 'custom'>) => {
+        setCustomAgentMode(false);
+        const res = await api.updateSettings({ defaultAiAgent: agentId }).catch(() => null);
+        onSettingsChange(res?.settings ?? { ...settings, defaultAiAgent: agentId });
+        flashAgentSaved();
+    };
+
+    const persistCustomAiAgent = async () => {
+        const name = customAgentName.trim();
+        const url = customAgentUrl.trim();
+        if (!url) return;
+        const patch = {
+            defaultAiAgent: 'custom' as const,
+            customAiAgentName: name,
+            customAiAgentUrl: url,
+        };
+        const res = await api.updateSettings(patch).catch(() => null);
+        onSettingsChange(res?.settings ?? { ...settings, ...patch });
+        flashAgentSaved();
     };
 
     const schedulePersist = (partial: Partial<CimaSettings>) => {
@@ -410,7 +451,101 @@ export default function SettingsModal({
                             )}
                         </section>
 
-                        {/* Sección 4: Ícono y Branding */}
+                        {/* Sección 4: Agente de IA principal */}
+                        <section className="p-4 rounded-2xl glass-inset space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                    <Sparkles className="w-4 h-4 cima-accent-icon" />
+                                    <div>
+                                        <h3 className="text-xs font-semibold text-zinc-100">
+                                            {t.settings.aiAgentTitle}
+                                        </h3>
+                                        <p className="text-[11px] text-zinc-400">{t.settings.aiAgentDesc}</p>
+                                    </div>
+                                </div>
+                                {agentSaved && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-medium">
+                                        <Check className="w-3 h-3" />
+                                        {t.settings.savedBadge}
+                                    </span>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                {AI_AGENT_PRESETS.map((agent) => {
+                                    const active =
+                                        !customAgentMode && settings.defaultAiAgent === agent.id;
+                                    return (
+                                        <motion.button
+                                            key={agent.id}
+                                            type="button"
+                                            whileHover={{ y: -2 }}
+                                            whileTap={{ scale: 0.97 }}
+                                            transition={SPRING_TACTILE}
+                                            onClick={() => persistAiAgentPreset(agent.id)}
+                                            className={`px-3 py-2 rounded-xl text-left transition ${
+                                                active
+                                                    ? 'cima-active-pill text-white'
+                                                    : 'glass-pill text-zinc-300 hover:text-white'
+                                            }`}
+                                        >
+                                            <p className="text-xs font-medium truncate">{agent.label}</p>
+                                            <p className="text-[10px] font-mono text-zinc-400 truncate">
+                                                {agent.domain}
+                                            </p>
+                                        </motion.button>
+                                    );
+                                })}
+
+                                <motion.button
+                                    type="button"
+                                    whileHover={{ y: -2 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    transition={SPRING_TACTILE}
+                                    onClick={() => setCustomAgentMode(true)}
+                                    className={`px-3 py-2 rounded-xl text-left transition ${
+                                        customAgentMode
+                                            ? 'cima-active-pill text-white'
+                                            : 'glass-pill text-zinc-300 hover:text-white'
+                                    }`}
+                                >
+                                    <p className="text-xs font-medium truncate">
+                                        {t.settings.customAgentOption}
+                                    </p>
+                                    <p className="text-[10px] font-mono text-zinc-400 truncate">
+                                        {customAgentName.trim() || 'URL'}
+                                    </p>
+                                </motion.button>
+                            </div>
+
+                            {customAgentMode && (
+                                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+                                    <input
+                                        value={customAgentName}
+                                        onChange={(e) => setCustomAgentName(e.target.value)}
+                                        placeholder={t.settings.customAgentNamePlaceholder}
+                                        className="sm:col-span-4 px-3 py-1.5 rounded-xl glass-input text-xs"
+                                    />
+                                    <input
+                                        value={customAgentUrl}
+                                        onChange={(e) => setCustomAgentUrl(e.target.value)}
+                                        placeholder={t.settings.customAgentUrlPlaceholder}
+                                        className="sm:col-span-6 px-3 py-1.5 rounded-xl glass-input text-xs font-mono"
+                                    />
+                                    <motion.button
+                                        type="button"
+                                        whileTap={{ scale: 0.97 }}
+                                        onClick={persistCustomAiAgent}
+                                        disabled={!customAgentUrl.trim()}
+                                        className="sm:col-span-2 px-3 py-1.5 rounded-xl cima-btn-primary text-xs font-medium disabled:opacity-50"
+                                    >
+                                        {t.settings.saveAgent}
+                                    </motion.button>
+                                </div>
+                            )}
+                        </section>
+
+                        {/* Sección 5: Ícono y Branding */}
                         <section className="p-4 rounded-2xl glass-inset space-y-3">
                             <div className="flex items-center gap-2">
                                 <ImagePlus className="w-4 h-4 cima-accent-icon" />

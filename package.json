@@ -48,11 +48,17 @@
         "win": {
             "icon": "cima.ico",
             "target": [
-                "portable"
+                "nsis"
             ]
         },
-        "portable": {
-            "artifactName": "${productName}.exe"
+        "nsis": {
+            "oneClick": false,
+            "perMachine": false,
+            "allowToChangeInstallationDirectory": true,
+            "createDesktopShortcut": true,
+            "createStartMenuShortcut": true,
+            "shortcutName": "CIMA",
+            "artifactName": "${productName} Setup ${version}.${ext}"
         }
     }
 }

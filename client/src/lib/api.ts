@@ -2,6 +2,7 @@ export type ProjectStatus = 'testing' | 'production' | 'finished' | 'maintenance
 export type NoteType = 'improvement' | 'bug' | 'update' | 'general';
 export type FileSource = 'local' | 'github';
 export type CalendarEventCategory = 'prueba' | 'tarea' | 'entrega' | 'recordatorio' | 'otro';
+export type AiAgentId = 'gemini' | 'claude' | 'chatgpt' | 'cursor' | 'copilot' | 'custom';
 export type DashboardWidgetId =
     | 'metrics'
     | 'pulse'
@@ -65,6 +66,7 @@ export interface Project {
     local_path: string;
     github_repo: string;
     gemini_notebook_url?: string;
+    ai_agent?: string;
     created_at: string;
     updated_at: string;
     pending_notes?: number;
@@ -386,6 +388,9 @@ export interface CimaSettings {
     bgOpacity: number;
     customIconPath: string;
     ideCommand: string;
+    defaultAiAgent: AiAgentId;
+    customAiAgentName: string;
+    customAiAgentUrl: string;
     dashboardWidgets: DashboardWidgetItem[];
 }
 

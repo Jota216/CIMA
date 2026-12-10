@@ -6,8 +6,10 @@ import {
     Calendar as CalendarIcon,
     Check,
     CheckCircle2,
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
+    ChevronUp,
     Circle,
     Clock,
     ExternalLink,
@@ -101,6 +103,18 @@ export default function DashboardHome({
     const [editMode, setEditMode] = useState(false);
     const [draggingId, setDraggingId] = useState<DashboardWidgetId | null>(null);
     const [dragOverId, setDragOverId] = useState<DashboardWidgetId | null>(null);
+    const [colCount, setColCount] = useState(() => {
+        if (typeof window === 'undefined') return 3;
+        return window.innerWidth >= 1150 ? 3 : window.innerWidth >= 768 ? 2 : 1;
+    });
+
+    useEffect(() => {
+        const updateCols = () => {
+            setColCount(window.innerWidth >= 1150 ? 3 : window.innerWidth >= 768 ? 2 : 1);
+        };
+        window.addEventListener('resize', updateCols);
+        return () => window.removeEventListener('resize', updateCols);
+    }, []);
 
     // Captura rápida
     const activeProjects = useMemo(
@@ -289,6 +303,9 @@ export default function DashboardHome({
         : DEFAULT_DASHBOARD_WIDGETS;
 
     const visibleWidgets = widgetConfig.filter((w) => w.visible);
+    const cardWidgets = visibleWidgets.filter((w) => w.id !== 'recent_projects');
+    const recentProjectsWidget = visibleWidgets.find((w) => w.id === 'recent_projects') || null;
+    const dockFirst = visibleWidgets[0]?.id === 'recent_projects';
 
     const toggleWidgetVisibility = (id: DashboardWidgetId) => {
         const next = widgetConfig.map((w) =>
@@ -297,30 +314,40 @@ export default function DashboardHome({
         onUpdateWidgets(next);
     };
 
-    const moveVisibleWidget = (id: DashboardWidgetId, delta: -1 | 1) => {
-        const currentVisibleIdx = visibleWidgets.findIndex((w) => w.id === id);
-        const targetVisibleIdx = currentVisibleIdx + delta;
-        if (currentVisibleIdx < 0 || targetVisibleIdx < 0 || targetVisibleIdx >= visibleWidgets.length) {
-            return;
-        }
-        const swapTargetId = visibleWidgets[targetVisibleIdx].id;
-        const fromIdx = widgetConfig.findIndex((w) => w.id === id);
-        const toIdx = widgetConfig.findIndex((w) => w.id === swapTargetId);
-        const next = [...widgetConfig];
-        const [moved] = next.splice(fromIdx, 1);
-        next.splice(toIdx, 0, moved);
-        onUpdateWidgets(next);
-    };
-
-    const reorderWidgetByDrop = (sourceId: DashboardWidgetId, targetId: DashboardWidgetId) => {
+    const swapCardWidgetPositions = (sourceId: DashboardWidgetId, targetId: DashboardWidgetId) => {
         if (sourceId === targetId) return;
         const fromIdx = widgetConfig.findIndex((w) => w.id === sourceId);
         const toIdx = widgetConfig.findIndex((w) => w.id === targetId);
         if (fromIdx < 0 || toIdx < 0) return;
         const next = [...widgetConfig];
-        const [moved] = next.splice(fromIdx, 1);
-        next.splice(toIdx, 0, moved);
+        const tmp = next[fromIdx];
+        next[fromIdx] = next[toIdx];
+        next[toIdx] = tmp;
         onUpdateWidgets(next);
+    };
+
+    const moveCardWidgetByOffset = (id: DashboardWidgetId, offset: number) => {
+        const currentCardIdx = cardWidgets.findIndex((w) => w.id === id);
+        const targetCardIdx = currentCardIdx + offset;
+        if (currentCardIdx < 0 || targetCardIdx < 0 || targetCardIdx >= cardWidgets.length) {
+            return;
+        }
+        swapCardWidgetPositions(id, cardWidgets[targetCardIdx].id);
+    };
+
+    const moveDockPosition = (placeTop: boolean) => {
+        const next = widgetConfig.filter((w) => w.id !== 'recent_projects');
+        const dockItem: DashboardWidgetItem = { id: 'recent_projects', visible: true };
+        if (placeTop) {
+            next.unshift(dockItem);
+        } else {
+            next.push(dockItem);
+        }
+        onUpdateWidgets(next);
+    };
+
+    const reorderWidgetByDrop = (sourceId: DashboardWidgetId, targetId: DashboardWidgetId) => {
+        swapCardWidgetPositions(sourceId, targetId);
     };
 
     const resetWidgetLayout = () => {
@@ -354,21 +381,21 @@ export default function DashboardHome({
         switch (id) {
             case 'metrics':
                 return (
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-3">
                         <motion.div
                             whileHover={editMode ? undefined : { y: -3 }}
                             transition={SPRING_TACTILE}
-                            className="p-4 rounded-3xl glass-card glass-card-interactive flex flex-col justify-between"
+                            className="p-3.5 xl:p-4 rounded-3xl glass-card glass-card-interactive flex flex-col justify-between min-w-0"
                         >
                             <div className="flex items-center justify-between text-[10px] uppercase tracking-wider cima-accent-text font-medium opacity-85">
-                                <span>{t.dashboard.localTime}</span>
-                                <Clock className="w-3.5 h-3.5 cima-accent-icon" />
+                                <span className="truncate">{t.dashboard.localTime}</span>
+                                <Clock className="w-3.5 h-3.5 cima-accent-icon shrink-0" />
                             </div>
-                            <div className="my-2">
-                                <p className="text-3xl font-mono font-bold tracking-tight text-white">
+                            <div className="my-1.5">
+                                <p className="text-lg xl:text-xl 2xl:text-2xl font-mono font-bold tracking-tight text-white whitespace-nowrap leading-none">
                                     {timeStr}
                                 </p>
-                                <p className="text-[11px] text-zinc-400 capitalize mt-0.5 truncate">
+                                <p className="text-[11px] text-zinc-400 capitalize mt-1.5 truncate">
                                     {dateLabel}
                                 </p>
                             </div>
@@ -377,23 +404,23 @@ export default function DashboardHome({
                         <motion.div
                             whileHover={editMode ? undefined : { y: -3 }}
                             transition={SPRING_TACTILE}
-                            className="p-4 rounded-3xl glass-card glass-card-interactive flex items-center justify-between gap-2"
+                            className="p-3.5 xl:p-4 rounded-3xl glass-card glass-card-interactive flex items-center justify-between gap-2 min-w-0"
                         >
                             <div className="min-w-0">
-                                <span className="text-[10px] uppercase tracking-wider cima-accent-text font-medium opacity-85">
+                                <span className="text-[10px] uppercase tracking-wider cima-accent-text font-medium opacity-85 block truncate">
                                     {t.dashboard.progress}
                                 </span>
-                                <p className="text-2xl font-mono font-bold text-white mt-1">
+                                <p className="text-xl xl:text-2xl font-mono font-bold text-white mt-0.5 leading-tight">
                                     <AnimatedNumber value={rate} suffix="%" />
                                 </p>
-                                <p className="text-[10px] text-zinc-400 mt-0.5">
+                                <p className="text-[10px] text-zinc-400 mt-0.5 whitespace-nowrap">
                                     <AnimatedNumber value={data?.stats.doneNotes ?? 0} />/
                                     <AnimatedNumber value={data?.stats.totalNotes ?? 0} />{' '}
                                     {t.dashboard.notesUnit}
                                 </p>
                             </div>
 
-                            <svg className="w-16 h-16 -rotate-90 shrink-0" viewBox="0 0 64 64">
+                            <svg className="w-12 h-12 xl:w-14 xl:h-14 -rotate-90 shrink-0" viewBox="0 0 64 64">
                                 <circle
                                     cx="32"
                                     cy="32"
@@ -521,7 +548,7 @@ export default function DashboardHome({
             case 'calendar':
                 return (
                     <div className="p-4 rounded-3xl glass-card space-y-4">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2 flex-wrap gap-y-1.5">
                             <div className="flex items-center gap-2 min-w-0">
                                 <CalendarIcon className="w-4 h-4 cima-accent-icon shrink-0" />
                                 <span className="text-xs font-semibold capitalize text-white truncate">
@@ -1121,86 +1148,221 @@ export default function DashboardHome({
                 )}
             </AnimatePresence>
 
-            {/* Grilla editable de widgets */}
+            {/* Grilla compacta por columnas independientes */}
             {visibleWidgets.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start">
-                    {visibleWidgets.map((w, index) => {
-                        const isWide = w.id === 'recent_projects';
-                        const isDropTarget = dragOverId === w.id && draggingId !== w.id;
-                        return (
-                            <motion.div
-                                key={w.id}
-                                layout
-                                variants={staggerItem}
-                                draggable={editMode}
-                                onDragStart={() => setDraggingId(w.id)}
-                                onDragOver={(e) => {
-                                    if (!editMode) return;
-                                    e.preventDefault();
-                                    if (dragOverId !== w.id) setDragOverId(w.id);
-                                }}
-                                onDrop={(e) => {
-                                    if (!editMode) return;
-                                    e.preventDefault();
-                                    if (draggingId) reorderWidgetByDrop(draggingId, w.id);
-                                    setDraggingId(null);
-                                    setDragOverId(null);
-                                }}
-                                onDragEnd={() => {
-                                    setDraggingId(null);
-                                    setDragOverId(null);
-                                }}
-                                className={`relative space-y-2 rounded-3xl transition ${
-                                    isWide ? 'md:col-span-2 xl:col-span-3' : ''
-                                } ${
-                                    isDropTarget
-                                        ? 'ring-2 ring-white/40 bg-white/[0.03] p-1'
-                                        : editMode
-                                            ? 'ring-1 ring-white/10 p-1'
-                                            : ''
-                                }`}
-                            >
-                                {editMode && (
-                                    <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl glass-inset text-[11px] cursor-grab active:cursor-grabbing">
-                                        <span className="flex items-center gap-1.5 text-zinc-200 font-medium truncate">
-                                            <GripVertical className="w-3.5 h-3.5 cima-accent-icon shrink-0" />
-                                            {widgetLabel(w.id)}
-                                        </span>
-                                        <div className="flex items-center gap-1 shrink-0">
-                                            <button
-                                                type="button"
-                                                disabled={index === 0}
-                                                onClick={() => moveVisibleWidget(w.id, -1)}
-                                                title={t.dashboard.movePrev}
-                                                className="p-1 rounded-lg hover:bg-white/[0.08] text-zinc-300 disabled:opacity-30 transition"
-                                            >
-                                                <ChevronLeft className="w-3.5 h-3.5" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={index === visibleWidgets.length - 1}
-                                                onClick={() => moveVisibleWidget(w.id, 1)}
-                                                title={t.dashboard.moveNext}
-                                                className="p-1 rounded-lg hover:bg-white/[0.08] text-zinc-300 disabled:opacity-30 transition"
-                                            >
-                                                <ChevronRight className="w-3.5 h-3.5" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => toggleWidgetVisibility(w.id)}
-                                                title={t.dashboard.hideWidget}
-                                                className="p-1 rounded-lg hover:bg-red-500/20 text-zinc-400 hover:text-red-300 transition"
-                                            >
-                                                <X className="w-3.5 h-3.5" />
-                                            </button>
-                                        </div>
+                <div className="flex flex-col gap-4">
+                    {dockFirst && recentProjectsWidget && (
+                        <div
+                            className={`relative space-y-2 rounded-3xl transition ${
+                                editMode ? 'ring-1 ring-white/10 p-1' : ''
+                            }`}
+                        >
+                            {editMode && (
+                                <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl glass-inset text-[11px]">
+                                    <span className="flex items-center gap-1.5 text-zinc-200 font-medium truncate">
+                                        <GripVertical className="w-3.5 h-3.5 cima-accent-icon shrink-0" />
+                                        {widgetLabel('recent_projects')}
+                                    </span>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => moveDockPosition(false)}
+                                            title={t.dashboard.moveDown}
+                                            className="p-1 rounded-lg hover:bg-white/[0.08] text-zinc-300 transition"
+                                        >
+                                            <ChevronDown className="w-3.5 h-3.5" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleWidgetVisibility('recent_projects')}
+                                            title={t.dashboard.hideWidget}
+                                            className="p-1 rounded-lg hover:bg-red-500/20 text-zinc-400 hover:text-red-300 transition"
+                                        >
+                                            <X className="w-3.5 h-3.5" />
+                                        </button>
                                     </div>
-                                )}
+                                </div>
+                            )}
+                            {renderWidgetBody('recent_projects')}
+                        </div>
+                    )}
 
-                                {renderWidgetBody(w.id)}
-                            </motion.div>
-                        );
-                    })}
+                    {cardWidgets.length > 0 && (
+                        <div
+                            className={`grid gap-4 items-start ${
+                                colCount === 3
+                                    ? 'grid-cols-3'
+                                    : colCount === 2
+                                      ? 'grid-cols-2'
+                                      : 'grid-cols-1'
+                            }`}
+                        >
+                            {Array.from({ length: colCount }, (_, colIndex) => {
+                                const colItems = cardWidgets
+                                    .map((w, flatIdx) => ({ widget: w, flatIdx }))
+                                    .filter(({ flatIdx }) => flatIdx % colCount === colIndex);
+
+                                return (
+                                    <div key={`col-${colIndex}`} className="flex flex-col gap-4 min-w-0">
+                                        {colItems.map(({ widget: w, flatIdx }) => {
+                                            const isDropTarget =
+                                                dragOverId === w.id && draggingId !== w.id;
+                                            const canMovePrev = flatIdx > 0;
+                                            const canMoveNext = flatIdx < cardWidgets.length - 1;
+                                            const canMoveUp = flatIdx - colCount >= 0;
+                                            const canMoveDown = flatIdx + colCount < cardWidgets.length;
+
+                                            return (
+                                                <motion.div
+                                                    key={w.id}
+                                                    layout
+                                                    variants={staggerItem}
+                                                    draggable={editMode}
+                                                    onDragStart={() => setDraggingId(w.id)}
+                                                    onDragOver={(e) => {
+                                                        if (!editMode) return;
+                                                        e.preventDefault();
+                                                        if (dragOverId !== w.id) setDragOverId(w.id);
+                                                    }}
+                                                    onDrop={(e) => {
+                                                        if (!editMode) return;
+                                                        e.preventDefault();
+                                                        if (draggingId) reorderWidgetByDrop(draggingId, w.id);
+                                                        setDraggingId(null);
+                                                        setDragOverId(null);
+                                                    }}
+                                                    onDragEnd={() => {
+                                                        setDraggingId(null);
+                                                        setDragOverId(null);
+                                                    }}
+                                                    className={`relative space-y-2 rounded-3xl transition ${
+                                                        isDropTarget
+                                                            ? 'ring-2 ring-white/40 bg-white/[0.03] p-1'
+                                                            : editMode
+                                                              ? 'ring-1 ring-white/10 p-1'
+                                                              : ''
+                                                    }`}
+                                                >
+                                                    {editMode && (
+                                                        <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl glass-inset text-[11px] cursor-grab active:cursor-grabbing">
+                                                            <span className="flex items-center gap-1.5 text-zinc-200 font-medium truncate">
+                                                                <GripVertical className="w-3.5 h-3.5 cima-accent-icon shrink-0" />
+                                                                {widgetLabel(w.id)}
+                                                            </span>
+                                                            <div className="flex items-center gap-0.5 shrink-0">
+                                                                {colCount > 1 && (
+                                                                    <>
+                                                                        <button
+                                                                            type="button"
+                                                                            disabled={!canMoveUp}
+                                                                            onClick={() =>
+                                                                                moveCardWidgetByOffset(
+                                                                                    w.id,
+                                                                                    -colCount
+                                                                                )
+                                                                            }
+                                                                            title={t.dashboard.moveUp}
+                                                                            className="p-1 rounded-lg hover:bg-white/[0.08] text-zinc-300 disabled:opacity-30 transition"
+                                                                        >
+                                                                            <ChevronUp className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            disabled={!canMoveDown}
+                                                                            onClick={() =>
+                                                                                moveCardWidgetByOffset(
+                                                                                    w.id,
+                                                                                    colCount
+                                                                                )
+                                                                            }
+                                                                            title={t.dashboard.moveDown}
+                                                                            className="p-1 rounded-lg hover:bg-white/[0.08] text-zinc-300 disabled:opacity-30 transition"
+                                                                        >
+                                                                            <ChevronDown className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                    </>
+                                                                )}
+                                                                <button
+                                                                    type="button"
+                                                                    disabled={!canMovePrev}
+                                                                    onClick={() =>
+                                                                        moveCardWidgetByOffset(w.id, -1)
+                                                                    }
+                                                                    title={t.dashboard.movePrev}
+                                                                    className="p-1 rounded-lg hover:bg-white/[0.08] text-zinc-300 disabled:opacity-30 transition"
+                                                                >
+                                                                    <ChevronLeft className="w-3.5 h-3.5" />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    disabled={!canMoveNext}
+                                                                    onClick={() =>
+                                                                        moveCardWidgetByOffset(w.id, 1)
+                                                                    }
+                                                                    title={t.dashboard.moveNext}
+                                                                    className="p-1 rounded-lg hover:bg-white/[0.08] text-zinc-300 disabled:opacity-30 transition"
+                                                                >
+                                                                    <ChevronRight className="w-3.5 h-3.5" />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        toggleWidgetVisibility(w.id)
+                                                                    }
+                                                                    title={t.dashboard.hideWidget}
+                                                                    className="p-1 rounded-lg hover:bg-red-500/20 text-zinc-400 hover:text-red-300 transition"
+                                                                >
+                                                                    <X className="w-3.5 h-3.5" />
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    {renderWidgetBody(w.id)}
+                                                </motion.div>
+                                            );
+                                        })}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {!dockFirst && recentProjectsWidget && (
+                        <div
+                            className={`relative space-y-2 rounded-3xl transition ${
+                                editMode ? 'ring-1 ring-white/10 p-1' : ''
+                            }`}
+                        >
+                            {editMode && (
+                                <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl glass-inset text-[11px]">
+                                    <span className="flex items-center gap-1.5 text-zinc-200 font-medium truncate">
+                                        <GripVertical className="w-3.5 h-3.5 cima-accent-icon shrink-0" />
+                                        {widgetLabel('recent_projects')}
+                                    </span>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => moveDockPosition(true)}
+                                            title={t.dashboard.moveUp}
+                                            className="p-1 rounded-lg hover:bg-white/[0.08] text-zinc-300 transition"
+                                        >
+                                            <ChevronUp className="w-3.5 h-3.5" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleWidgetVisibility('recent_projects')}
+                                            title={t.dashboard.hideWidget}
+                                            className="p-1 rounded-lg hover:bg-red-500/20 text-zinc-400 hover:text-red-300 transition"
+                                        >
+                                            <X className="w-3.5 h-3.5" />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                            {renderWidgetBody('recent_projects')}
+                        </div>
+                    )}
                 </div>
             ) : (
                 <div className="p-10 rounded-3xl glass-card text-center text-xs text-zinc-400">
